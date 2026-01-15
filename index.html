@@ -1,0 +1,1372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tech Symposium 2K25 | DKTE</title>
+    <script type="module" src="https://unpkg.com/@splinetool/viewer@1.0.47/build/spline-viewer.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+            background: #0a0a0a;
+            color: #fff;
+            overflow-x: hidden;
+        }
+
+        /* Magnetic Cursor */
+        .cursor {
+            width: 20px;
+            height: 20px;
+            border: 2px solid #00ff88;
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 10000;
+            mix-blend-mode: difference;
+            will-change: transform;
+        }
+
+        .cursor-follower {
+            width: 40px;
+            height: 40px;
+            border: 1px solid rgba(0, 255, 136, 0.3);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            will-change: transform;
+        }
+
+        /* Navigation */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            padding: 2rem 4rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            background: rgba(10, 10, 10, 0.8);
+            backdrop-filter: blur(20px);
+            will-change: background;
+        }
+
+        .logo {
+            font-size: 1.2rem;
+            font-weight: 900;
+            letter-spacing: -0.03em;
+        }
+
+        .nav-menu {
+            display: flex;
+            gap: 3rem;
+            list-style: none;
+        }
+
+        .nav-menu a {
+            color: #fff;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.95rem;
+            position: relative;
+            transition: color 0.3s;
+        }
+
+        .nav-menu a::before {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: #00ff88;
+            transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .nav-menu a:hover::before {
+            width: 100%;
+        }
+
+        /* Hero with SVG Morphing Text */
+        .hero {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-canvas {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            will-change: transform, opacity;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+        }
+
+        .hero-tag {
+            font-size: 0.85rem;
+            color: #00ff88;
+            font-weight: 600;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            margin-bottom: 2rem;
+        }
+
+        .morphing-title {
+            font-size: clamp(4rem, 12vw, 10rem);
+            font-weight: 900;
+            line-height: 0.9;
+            letter-spacing: -0.05em;
+            margin-bottom: 2rem;
+        }
+
+        .char {
+            display: inline-block;
+            transform-origin: center;
+            will-change: transform, opacity;
+        }
+
+        .hero-date {
+            font-size: clamp(1.5rem, 4vw, 3rem);
+            font-weight: 300;
+            color: #666;
+            margin-bottom: 3rem;
+        }
+
+        .countdown-wrapper {
+            display: flex;
+            gap: 2rem;
+            justify-content: center;
+            margin-bottom: 3rem;
+        }
+
+        .time-unit {
+            text-align: center;
+        }
+
+        .time-number {
+            font-size: 4rem;
+            font-weight: 900;
+            line-height: 1;
+            background: linear-gradient(180deg, #fff, #666);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .time-label {
+            font-size: 0.75rem;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            margin-top: 0.5rem;
+        }
+
+        .cta-magnetic {
+            display: inline-block;
+            padding: 1.5rem 4rem;
+            background: #00ff88;
+            color: #0a0a0a;
+            text-decoration: none;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 1.1rem;
+            position: relative;
+            overflow: hidden;
+            will-change: transform;
+        }
+
+        .cta-magnetic::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s ease, height 0.6s ease;
+        }
+
+        .cta-magnetic:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        /* Scroll Indicator */
+        .scroll-hint {
+            position: absolute;
+            bottom: 3rem;
+            left: 50%;
+            transform: translateX(-50%);
+            text-align: center;
+        }
+
+        .scroll-line {
+            width: 2px;
+            height: 60px;
+            background: linear-gradient(to bottom, #00ff88, transparent);
+            margin: 0 auto 1rem;
+            position: relative;
+        }
+
+        .scroll-line::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -1px;
+            width: 4px;
+            height: 20px;
+            background: #00ff88;
+            animation: scrollDown 2s infinite;
+        }
+
+        @keyframes scrollDown {
+            0% { top: 0; opacity: 1; }
+            50% { top: 30px; opacity: 0.3; }
+            100% { top: 0; opacity: 1; }
+        }
+
+        /* Spline 3D Experience Section */
+        .spline-section {
+            height: 100vh;
+            position: relative;
+            background: #0a0a0a;
+            overflow: hidden;
+        }
+
+        .spline-wrapper {
+            width: 100%;
+            height: 100%;
+            position: relative;
+        }
+
+        .spline-container {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            overflow: hidden;
+        }
+
+        .spline-container spline-viewer {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        /* Horizontal Scroll Section */
+        .horizontal-section {
+            height: 100vh;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .horizontal-track {
+            display: flex;
+            will-change: transform;
+        }
+
+        .h-panel {
+            min-width: 100vw;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            padding: 4rem;
+            position: relative;
+        }
+
+        .h-panel:nth-child(1) { background: linear-gradient(135deg, #0a0a0a, #1a1a2e); }
+        .h-panel:nth-child(2) { background: linear-gradient(135deg, #1a1a2e, #16213e); }
+        .h-panel:nth-child(3) { background: linear-gradient(135deg, #16213e, #0f3460); }
+        .h-panel:nth-child(4) { background: linear-gradient(135deg, #0f3460, #0a0a0a); }
+
+        .h-panel-title {
+            font-size: clamp(3rem, 8vw, 7rem);
+            font-weight: 900;
+            margin-bottom: 2rem;
+            text-align: center;
+            will-change: transform, opacity;
+        }
+
+        .h-panel-desc {
+            font-size: 1.5rem;
+            color: #999;
+            max-width: 600px;
+            text-align: center;
+        }
+
+        /* Pin Section with Image Reveal */
+        .pin-section {
+            height: 300vh;
+            position: relative;
+        }
+
+        .pin-wrap {
+            height: 100vh;
+            position: sticky;
+            top: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .reveal-image {
+            width: 80%;
+            height: 80%;
+            background: url('https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=1920&q=80') center/cover;
+            clip-path: circle(0% at 50% 50%);
+            will-change: clip-path;
+        }
+
+        /* Events with Stagger Cards */
+        .events-section {
+            padding: 10rem 4rem;
+            background: #0a0a0a;
+        }
+
+        .section-intro {
+            text-align: center;
+            margin-bottom: 6rem;
+        }
+
+        .section-label {
+            font-size: 0.85rem;
+            color: #00ff88;
+            font-weight: 600;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            margin-bottom: 1rem;
+        }
+
+        .section-heading {
+            font-size: clamp(3rem, 6vw, 5rem);
+            font-weight: 900;
+            margin-bottom: 1.5rem;
+        }
+
+        .section-subhead {
+            font-size: 1.3rem;
+            color: #666;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .events-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 3rem;
+            max-width: 1600px;
+            margin: 0 auto;
+            perspective: 1000px;
+        }
+
+        .event-item {
+            background: #111;
+            border-radius: 20px;
+            padding: 3rem;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid #222;
+            transition: border-color 0.3s;
+            transform-style: preserve-3d;
+            will-change: transform;
+        }
+
+        .event-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(0, 255, 136, 0.1), transparent);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .event-item:hover::before {
+            opacity: 1;
+        }
+
+        .event-item:hover {
+            border-color: #00ff88;
+        }
+
+        .event-dept {
+            font-size: 0.8rem;
+            color: #00ff88;
+            font-weight: 600;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            margin-bottom: 1.5rem;
+        }
+
+        .event-name {
+            font-size: 2rem;
+            font-weight: 900;
+            margin-bottom: 1rem;
+        }
+
+        .event-tagline {
+            font-size: 1.1rem;
+            color: #666;
+            margin-bottom: 2rem;
+            font-style: italic;
+        }
+
+        .event-meta {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .meta-badge {
+            padding: 0.6rem 1.2rem;
+            background: rgba(0, 255, 136, 0.1);
+            border: 1px solid rgba(0, 255, 136, 0.3);
+            border-radius: 20px;
+            font-size: 0.85rem;
+            color: #00ff88;
+            font-weight: 600;
+        }
+
+        .event-cta {
+            display: block;
+            width: 100%;
+            padding: 1.2rem;
+            background: transparent;
+            border: 2px solid #00ff88;
+            color: #00ff88;
+            text-align: center;
+            text-decoration: none;
+            border-radius: 10px;
+            font-weight: 700;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+            will-change: transform;
+        }
+
+        .event-cta::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: #00ff88;
+            transition: left 0.3s;
+            z-index: -1;
+        }
+
+        .event-cta:hover::before {
+            left: 0;
+        }
+
+        .event-cta:hover {
+            color: #0a0a0a;
+        }
+
+        /* Showcase Gallery */
+        .showcase-section {
+            padding: 10rem 4rem;
+            background: #050505;
+        }
+
+        .showcase-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+            max-width: 1600px;
+            margin: 4rem auto 0;
+        }
+
+        .showcase-item {
+            aspect-ratio: 16/9;
+            background: #111;
+            border-radius: 15px;
+            overflow: hidden;
+            position: relative;
+            will-change: transform;
+        }
+
+        .showcase-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+
+        .showcase-item:hover img {
+            transform: scale(1.1);
+        }
+
+        .showcase-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, rgba(0,0,0,0.9), transparent);
+            display: flex;
+            align-items: flex-end;
+            padding: 2rem;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .showcase-item:hover .showcase-overlay {
+            opacity: 1;
+        }
+
+        .showcase-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+        }
+
+        /* Footer */
+        footer {
+            padding: 6rem 4rem 3rem;
+            background: #000;
+            border-top: 1px solid #222;
+        }
+
+        .footer-content {
+            max-width: 1600px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .footer-logo {
+            font-size: 2rem;
+            font-weight: 900;
+            margin-bottom: 2rem;
+        }
+
+        .footer-text {
+            color: #666;
+            margin-bottom: 1rem;
+        }
+
+        .footer-credit {
+            color: #00ff88;
+            font-weight: 600;
+        }
+
+        @media (max-width: 768px) {
+            .cursor, .cursor-follower { display: none; }
+            nav { padding: 1.5rem 2rem; }
+            .nav-menu { gap: 1.5rem; font-size: 0.85rem; }
+            .events-grid { grid-template-columns: 1fr; }
+            .showcase-grid { grid-template-columns: 1fr; }
+            .countdown-wrapper { gap: 1rem; }
+            .time-number { font-size: 2.5rem; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Cursors -->
+    <div class="cursor"></div>
+    <div class="cursor-follower"></div>
+
+    <!-- Nav -->
+    <nav>
+        <div class="logo">TECH SYM 2K25</div>
+        <ul class="nav-menu">
+            <li><a href="#home">Home</a></li>
+            <li><a href="#events">Events</a></li>
+            <li><a href="#showcase">Showcase</a></li>
+            <li><a href="#contact">Contact</a></li>
+        </ul>
+    </nav>
+
+    <!-- Hero -->
+    <section class="hero" id="home">
+        <canvas class="hero-canvas"></canvas>
+        <div class="hero-content">
+            <div class="hero-tag">DKTE presents</div>
+            <h1 class="morphing-title">TECH<br>SYMPOSIUM</h1>
+            <div class="hero-date">MARCH 15, 2025</div>
+            
+            <div class="countdown-wrapper">
+                <div class="time-unit">
+                    <div class="time-number" id="days">00</div>
+                    <div class="time-label">Days</div>
+                </div>
+                <div class="time-unit">
+                    <div class="time-number" id="hours">00</div>
+                    <div class="time-label">Hours</div>
+                </div>
+                <div class="time-unit">
+                    <div class="time-number" id="mins">00</div>
+                    <div class="time-label">Mins</div>
+                </div>
+                <div class="time-unit">
+                    <div class="time-number" id="secs">00</div>
+                    <div class="time-label">Secs</div>
+                </div>
+            </div>
+
+            <a href="#events" class="cta-magnetic">Explore Events</a>
+        </div>
+
+        <div class="scroll-hint">
+            <div class="scroll-line"></div>
+            <div style="font-size: 0.75rem; color: #666; letter-spacing: 0.2em;">SCROLL</div>
+        </div>
+    </section>
+
+    <!-- Spline 3D Experience Section -->
+    <section class="spline-section">
+        <div class="spline-wrapper">
+            <div class="spline-container">
+                <spline-viewer url="https://prod.spline.design/cZ2GGUq2CYKw0X8m/scene.splinecode"></spline-viewer>
+            </div>
+        </div>
+    </section>
+
+    <!-- Horizontal Scroll -->
+    <section class="horizontal-section">
+        <div class="horizontal-track">
+            <div class="h-panel">
+                <h2 class="h-panel-title">INNOVATE</h2>
+                <p class="h-panel-desc">Push boundaries and create the future</p>
+            </div>
+            <div class="h-panel">
+                <h2 class="h-panel-title">COMPETE</h2>
+                <p class="h-panel-desc">Challenge yourself against the best</p>
+            </div>
+            <div class="h-panel">
+                <h2 class="h-panel-title">LEARN</h2>
+                <p class="h-panel-desc">Expand your skills and knowledge</p>
+            </div>
+            <div class="h-panel">
+                <h2 class="h-panel-title">CONNECT</h2>
+                <p class="h-panel-desc">Build lasting relationships</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Pin Image Reveal -->
+    <section class="pin-section">
+        <div class="pin-wrap">
+            <div class="reveal-image"></div>
+        </div>
+    </section>
+
+    <!-- Events -->
+    <section class="events-section" id="events">
+        <div class="section-intro">
+            <div class="section-label">What's Happening</div>
+            <h2 class="section-heading">Featured Events</h2>
+            <p class="section-subhead">Twelve departments. Twenty-four competitions. Infinite possibilities.</p>
+        </div>
+
+        <div class="events-grid">
+            <div class="event-item">
+                <div class="event-dept">Computer Science</div>
+                <h3 class="event-name">TECH NOVA 2.0</h3>
+                <p class="event-tagline">Forged in Challenge</p>
+                <div class="event-meta">
+                    <span class="meta-badge">NOVICE</span>
+                    <span class="meta-badge">EXPERT</span>
+                </div>
+                <a href="#" class="event-cta">Register Now</a>
+            </div>
+
+            <div class="event-item">
+                <div class="event-dept">AI & Machine Learning</div>
+                <h3 class="event-name">I&AI 2.0</h3>
+                <p class="event-tagline">Hand AI Competition</p>
+                <div class="event-meta">
+                    <span class="meta-badge">NOVICE</span>
+                    <span class="meta-badge">EXPERT</span>
+                </div>
+                <a href="#" class="event-cta">Register Now</a>
+            </div>
+
+            <div class="event-item">
+                <div class="event-dept">Data Science</div>
+                <h3 class="event-name">DATA SPRINT</h3>
+                <p class="event-tagline">Race Against Data</p>
+                <div class="event-meta">
+                    <span class="meta-badge">ALL LEVELS</span>
+                </div>
+                <a href="#" class="event-cta">Register Now</a>
+            </div>
+
+            <div class="event-item">
+                <div class="event-dept">Data Science</div>
+                <h3 class="event-name">SECRET CIPHER</h3>
+                <p class="event-tagline">Decode the Mystery</p>
+                <div class="event-meta">
+                    <span class="meta-badge">ALL LEVELS</span>
+                </div>
+                <a href="#" class="event-cta">Register Now</a>
+            </div>
+
+            <div class="event-item">
+                <div class="event-dept">Civil Engineering</div>
+                <h3 class="event-name">CADONOVA</h3>
+                <p class="event-tagline">Digital Canvas Dreams</p>
+                <div class="event-meta">
+                    <span class="meta-badge">DESIGN</span>
+                </div>
+                <a href="#" class="event-cta">Register Now</a>
+            </div>
+
+            <div class="event-item">
+                <div class="event-dept">Civil Engineering</div>
+                <h3 class="event-name">SURVEY SPRINT</h3>
+                <p class="event-tagline">Precision Meets Speed</p>
+                <div class="event-meta">
+                    <span class="meta-badge">FIELD WORK</span>
+                </div>
+                <a href="#" class="event-cta">Register Now</a>
+            </div>
+
+            <div class="event-item">
+                <div class="event-dept">Electronics & Telecom</div>
+                <h3 class="event-name">BATTLE BOTS</h3>
+                <p class="event-tagline">Robot Arena</p>
+                <div class="event-meta">
+                    <span class="meta-badge">ROBOTICS</span>
+                </div>
+                <a href="#" class="event-cta">Register Now</a>
+            </div>
+
+            <div class="event-item">
+                <div class="event-dept">Electronics & Telecom</div>
+                <h3 class="event-name">CODE AURA</h3>
+                <p class="event-tagline">Coding Excellence</p>
+                <div class="event-meta">
+                    <span class="meta-badge">PROGRAMMING</span>
+                </div>
+                <a href="#" class="event-cta">Register Now</a>
+            </div>
+
+            <div class="event-item">
+                <div class="event-dept">Electrical Engineering</div>
+                <h3 class="event-name">ESCAPE ROOM</h3>
+                <p class="event-tagline">Solve Your Way Out</p>
+                <div class="event-meta">
+                    <span class="meta-badge">PUZZLE</span>
+                </div>
+                <a href="#" class="event-cta">Register Now</a>
+            </div>
+
+            <div class="event-item">
+                <div class="event-dept">Electrical Engineering</div>
+                <h3 class="event-name">ELECTRO-HUNT</h3>
+                <p class="event-tagline">Circuit Treasure</p>
+                <div class="event-meta">
+                    <span class="meta-badge">TECHNICAL</span>
+                </div>
+                <a href="#" class="event-cta">Register Now</a>
+            </div>
+
+            <div class="event-item">
+                <div class="event-dept">Mechanical Engineering</div>
+                <h3 class="event-name">MAATICHA KHEL</h3>
+                <p class="event-tagline">Traditional Innovation</p>
+                <div class="event-meta">
+                    <span class="meta-badge">INNOVATION</span>
+                </div>
+                <a href="#" class="event-cta">Register Now</a>
+            </div>
+
+            <div class="event-item">
+                <div class="event-dept">Mechanical Engineering</div>
+                <h3 class="event-name">CAD WAR 2K25</h3>
+                <p class="event-tagline">Design Battle</p>
+                <div class="event-meta">
+                    <span class="meta-badge">CAD</span>
+                </div>
+                <a href="#" class="event-cta">Register Now</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Showcase -->
+    <section class="showcase-section" id="showcase">
+        <div class="section-intro">
+            <div class="section-label">Previous Editions</div>
+            <h2 class="section-heading">Showcase</h2>
+        </div>
+
+        <div class="showcase-grid">
+            <div class="showcase-item">
+                <img src="https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=800&q=80" alt="Event 1">
+                <div class="showcase-overlay">
+                    <div class="showcase-title">Tech Nova 2024</div>
+                </div>
+            </div>
+            <div class="showcase-item">
+                <img src="https://images.unsplash.com/photo-1591115765373-5207764f72e7?w=800&q=80" alt="Event 2">
+                <div class="showcase-overlay">
+                    <div class="showcase-title">Battle Bots 2024</div>
+                </div>
+            </div>
+            <div class="showcase-item">
+                <img src="https://images.unsplash.com/photo-1485827404703-89b55fcc595e?w=800&q=80" alt="Event 3">
+                <div class="showcase-overlay">
+                    <div class="showcase-title">Code Marathon</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer id="contact">
+        <div class="footer-content">
+            <div class="footer-logo">TECH SYMPOSIUM 2K25</div>
+            <p class="footer-text">© 2025 DKTE Society's Textile & Engineering Institute</p>
+            <p class="footer-credit">Developed with ❤️ by Team AISA</p>
+        </div>
+    </footer>
+
+    <script>
+        // ===================================
+        // GSAP SETUP & DEFAULTS
+        // ===================================
+        gsap.registerPlugin(ScrollTrigger);
+        
+        // Global animation defaults for consistency
+        gsap.defaults({
+            ease: 'power3.out',
+            duration: 1
+        });
+
+        // ===================================
+        // PROFESSIONAL CURSOR (RAF-based)
+        // ===================================
+        const cursor = document.querySelector('.cursor');
+        const follower = document.querySelector('.cursor-follower');
+        
+        const cursorPos = { x: 0, y: 0 };
+        const cursorTarget = { x: 0, y: 0 };
+        const followerPos = { x: 0, y: 0 };
+        
+        // Smooth cursor with proper easing
+        document.addEventListener('mousemove', (e) => {
+            cursorTarget.x = e.clientX;
+            cursorTarget.y = e.clientY;
+        });
+
+        function updateCursor() {
+            // Primary cursor - fast follow
+            cursorPos.x += (cursorTarget.x - cursorPos.x) * 0.25;
+            cursorPos.y += (cursorTarget.y - cursorPos.y) * 0.25;
+            
+            // Follower - smooth lag
+            followerPos.x += (cursorTarget.x - followerPos.x) * 0.12;
+            followerPos.y += (cursorTarget.y - followerPos.y) * 0.12;
+            
+            cursor.style.transform = `translate3d(${cursorPos.x - 10}px, ${cursorPos.y - 10}px, 0)`;
+            follower.style.transform = `translate3d(${followerPos.x - 20}px, ${followerPos.y - 20}px, 0)`;
+            
+            requestAnimationFrame(updateCursor);
+        }
+        updateCursor();
+
+        // Magnetic button effects with proper easing
+        const magneticElements = document.querySelectorAll('.cta-magnetic, .event-cta');
+        
+        magneticElements.forEach(el => {
+            el.addEventListener('mouseenter', () => {
+                gsap.to(cursor, { scale: 2, duration: 0.4, ease: 'back.out(2)' });
+                gsap.to(follower, { scale: 1.5, duration: 0.4, ease: 'back.out(2)' });
+            });
+            
+            el.addEventListener('mouseleave', () => {
+                gsap.to(cursor, { scale: 1, duration: 0.4, ease: 'power2.inOut' });
+                gsap.to(follower, { scale: 1, duration: 0.4, ease: 'power2.inOut' });
+                gsap.to(el, { x: 0, y: 0, duration: 0.6, ease: 'elastic.out(1, 0.4)' });
+            });
+
+            // Improved magnetic pull - more subtle and natural
+            el.addEventListener('mousemove', (e) => {
+                const rect = el.getBoundingClientRect();
+                const centerX = rect.left + rect.width / 2;
+                const centerY = rect.top + rect.height / 2;
+                
+                const distX = (e.clientX - centerX) * 0.25;
+                const distY = (e.clientY - centerY) * 0.25;
+                
+                gsap.to(el, {
+                    x: distX,
+                    y: distY,
+                    duration: 0.4,
+                    ease: 'power2.out'
+                });
+            });
+        });
+
+        // ===================================
+        // OPTIMIZED CANVAS PARTICLES (GPU)
+        // ===================================
+        const canvas = document.querySelector('.hero-canvas');
+        const ctx = canvas.getContext('2d', { alpha: true });
+        
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        resizeCanvas();
+        
+        // Fewer, larger particles for better performance
+        const particles = Array.from({ length: 60 }, () => ({
+            x: Math.random() * canvas.width,
+            y: Math.random() * canvas.height,
+            vx: (Math.random() - 0.5) * 0.4,
+            vy: (Math.random() - 0.5) * 0.4,
+            size: Math.random() * 2 + 1
+        }));
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            particles.forEach(p => {
+                p.x += p.vx;
+                p.y += p.vy;
+                
+                // Bounce on edges
+                if (p.x < 0 || p.x > canvas.width) p.vx *= -1;
+                if (p.y < 0 || p.y > canvas.height) p.vy *= -1;
+                
+                // Gradient for depth
+                const gradient = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.size * 2);
+                gradient.addColorStop(0, 'rgba(0, 255, 136, 0.6)');
+                gradient.addColorStop(1, 'rgba(0, 255, 136, 0)');
+                
+                ctx.fillStyle = gradient;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                ctx.fill();
+            });
+            
+            requestAnimationFrame(animateParticles);
+        }
+        animateParticles();
+
+        // ===================================
+        // HERO INTRO - CHOREOGRAPHED TIMELINE
+        // ===================================
+        const heroTL = gsap.timeline({ defaults: { ease: 'power3.out' } });
+
+        // Optimized character split - limit DOM elements
+        const title = document.querySelector('.morphing-title');
+        const titleText = title.textContent;
+        title.innerHTML = titleText
+            .split('')
+            .map(char => {
+                if (char === '\n') return '<br>';
+                if (char === ' ') return ' ';
+                return `<span class="char">${char}</span>`;
+            })
+            .join('');
+
+        // Master intro sequence
+        heroTL
+            .from('.hero-tag', {
+                opacity: 0,
+                y: 30,
+                duration: 0.8
+            }, 0.3)
+            .from('.char', {
+                opacity: 0,
+                y: 120,
+                rotationX: -90,
+                stagger: {
+                    each: 0.03,
+                    from: 'start'
+                },
+                duration: 0.8,
+                ease: 'back.out(1.4)'
+            }, 0.6)
+            .from('.hero-date', {
+                opacity: 0,
+                y: 30,
+                duration: 0.8
+            }, '-=0.4')
+            .from('.time-unit', {
+                opacity: 0,
+                y: 50,
+                scale: 0.5,
+                stagger: 0.08,
+                duration: 0.8,
+                ease: 'back.out(1.7)'
+            }, '-=0.3')
+            .from('.cta-magnetic', {
+                opacity: 0,
+                scale: 0.5,
+                duration: 1,
+                ease: 'elastic.out(1, 0.6)'
+            }, '-=0.4')
+            .from('.scroll-hint', {
+                opacity: 0,
+                y: 20,
+                duration: 0.8
+            }, '-=0.5');
+
+        // ===================================
+        // SPLINE 3D SECTION ANIMATIONS
+        // ===================================
+        // Smooth fade in Spline container
+        gsap.from('.spline-container', {
+            scrollTrigger: {
+                trigger: '.spline-section',
+                start: 'top 80%',
+                end: 'top 20%',
+                scrub: 1
+            },
+            scale: 0.9,
+            opacity: 0,
+            ease: 'power2.out'
+        });
+
+        // Subtle parallax effect on Spline
+        gsap.to('.spline-container spline-viewer', {
+            scrollTrigger: {
+                trigger: '.spline-section',
+                start: 'top bottom',
+                end: 'bottom top',
+                scrub: 1
+            },
+            y: -80,
+            ease: 'none'
+        });
+
+        // ===================================
+        // COUNTDOWN TIMER
+        // ===================================
+        const eventDate = new Date('March 15, 2025 00:00:00').getTime();
+
+        function updateCountdown() {
+            const now = new Date().getTime();
+            const distance = eventDate - now;
+
+            if (distance < 0) {
+                document.getElementById('days').textContent = '00';
+                document.getElementById('hours').textContent = '00';
+                document.getElementById('mins').textContent = '00';
+                document.getElementById('secs').textContent = '00';
+                return;
+            }
+
+            const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+            document.getElementById('days').textContent = String(days).padStart(2, '0');
+            document.getElementById('hours').textContent = String(hours).padStart(2, '0');
+            document.getElementById('mins').textContent = String(minutes).padStart(2, '0');
+            document.getElementById('secs').textContent = String(seconds).padStart(2, '0');
+        }
+
+        updateCountdown();
+        setInterval(updateCountdown, 1000);
+
+        // ===================================
+        // HORIZONTAL SCROLL - OPTIMIZED
+        // ===================================
+        const panels = gsap.utils.toArray('.h-panel');
+        const totalWidth = panels.length * 100;
+
+        // Single horizontal scroll animation
+        const horizontalScroll = gsap.to(panels, {
+            xPercent: -100 * (panels.length - 1),
+            ease: 'none',
+            scrollTrigger: {
+                trigger: '.horizontal-section',
+                pin: true,
+                scrub: 0.5,  // Slight smoothing for momentum feel
+                snap: {
+                    snapTo: 1 / (panels.length - 1),
+                    duration: 0.3,
+                    ease: 'power2.inOut'
+                },
+                end: () => `+=${document.querySelector('.horizontal-track').offsetWidth}`,
+                invalidateOnRefresh: true
+            }
+        });
+
+        // Individual panel animations - linked to horizontal scroll
+        panels.forEach((panel, i) => {
+            const title = panel.querySelector('.h-panel-title');
+            const desc = panel.querySelector('.h-panel-desc');
+            
+            gsap.from(title, {
+                scrollTrigger: {
+                    trigger: panel,
+                    containerAnimation: horizontalScroll,
+                    start: 'left center',
+                    end: 'right center',
+                    toggleActions: 'play reverse play reverse'
+                },
+                scale: 0.7,
+                opacity: 0,
+                duration: 0.8,
+                ease: 'power2.out'
+            });
+            
+            gsap.from(desc, {
+                scrollTrigger: {
+                    trigger: panel,
+                    containerAnimation: horizontalScroll,
+                    start: 'left center',
+                    toggleActions: 'play reverse play reverse'
+                },
+                y: 30,
+                opacity: 0,
+                duration: 0.8,
+                delay: 0.2,
+                ease: 'power2.out'
+            });
+        });
+
+        // ===================================
+        // PIN SECTION - IMAGE REVEAL
+        // ===================================
+        gsap.to('.reveal-image', {
+            clipPath: 'circle(100% at 50% 50%)',
+            ease: 'power2.inOut',
+            scrollTrigger: {
+                trigger: '.pin-section',
+                start: 'top top',
+                end: 'bottom bottom',
+                scrub: 0.5,
+                pin: '.pin-wrap'
+            }
+        });
+
+        // ===================================
+        // EVENTS SECTION - STAGGERED REVEAL
+        // ===================================
+        // Section intro timeline
+        const eventsSectionTL = gsap.timeline({
+            scrollTrigger: {
+                trigger: '.events-section',
+                start: 'top 75%'
+            }
+        });
+
+        eventsSectionTL
+            .from('.events-section .section-label', {
+                opacity: 0,
+                y: 30,
+                duration: 0.6
+            })
+            .from('.events-section .section-heading', {
+                opacity: 0,
+                y: 50,
+                duration: 0.8
+            }, '-=0.4')
+            .from('.events-section .section-subhead', {
+                opacity: 0,
+                y: 30,
+                duration: 0.6
+            }, '-=0.6');
+
+        // Event cards - optimized stagger
+        gsap.from('.event-item', {
+            scrollTrigger: {
+                trigger: '.events-grid',
+                start: 'top 70%'
+            },
+            y: 80,
+            opacity: 0,
+            stagger: {
+                each: 0.08,
+                from: 'start',
+                grid: 'auto'
+            },
+            duration: 0.8,
+            ease: 'power3.out'
+        });
+
+        // ===================================
+        // EVENT CARDS - 3D TILT (OPTIMIZED)
+        // ===================================
+        document.querySelectorAll('.event-item').forEach(card => {
+            let isHovering = false;
+            
+            card.addEventListener('mouseenter', () => {
+                isHovering = true;
+            });
+            
+            card.addEventListener('mouseleave', () => {
+                isHovering = false;
+                gsap.to(card, {
+                    rotationX: 0,
+                    rotationY: 0,
+                    duration: 0.6,
+                    ease: 'elastic.out(1, 0.4)'
+                });
+            });
+            
+            card.addEventListener('mousemove', (e) => {
+                if (!isHovering) return;
+                
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                
+                const centerX = rect.width / 2;
+                const centerY = rect.height / 2;
+                
+                // Reduced intensity for subtlety
+                const rotateX = (y - centerY) / 15;
+                const rotateY = (centerX - x) / 15;
+                
+                gsap.to(card, {
+                    rotationX: -rotateX,
+                    rotationY: rotateY,
+                    duration: 0.3,
+                    ease: 'power2.out',
+                    transformPerspective: 1000
+                });
+            });
+        });
+
+        // ===================================
+        // SHOWCASE SECTION
+        // ===================================
+        const showcaseTL = gsap.timeline({
+            scrollTrigger: {
+                trigger: '.showcase-section',
+                start: 'top 75%'
+            }
+        });
+
+        showcaseTL
+            .from('.showcase-section .section-label', {
+                opacity: 0,
+                y: 30,
+                duration: 0.6
+            })
+            .from('.showcase-section .section-heading', {
+                opacity: 0,
+                y: 50,
+                duration: 0.8
+            }, '-=0.4')
+            .from('.showcase-item', {
+                scale: 0.85,
+                opacity: 0,
+                stagger: 0.12,
+                duration: 0.8,
+                ease: 'back.out(1.4)'
+            }, '-=0.4');
+
+        // ===================================
+        // NAVIGATION SCROLL EFFECT
+        // ===================================
+        let lastScroll = 0;
+        
+        ScrollTrigger.create({
+            start: 'top -100',
+            end: 99999,
+            onUpdate: (self) => {
+                const currentScroll = self.scroll();
+                
+                if (currentScroll > 100) {
+                    gsap.to('nav', {
+                        background: 'rgba(10, 10, 10, 0.95)',
+                        backdropFilter: 'blur(30px)',
+                        boxShadow: '0 10px 30px rgba(0,0,0,0.5)',
+                        duration: 0.3
+                    });
+                } else {
+                    gsap.to('nav', {
+                        background: 'rgba(10, 10, 10, 0.8)',
+                        backdropFilter: 'blur(20px)',
+                        boxShadow: 'none',
+                        duration: 0.3
+                    });
+                }
+                
+                lastScroll = currentScroll;
+            }
+        });
+
+        // ===================================
+        // HERO PARALLAX
+        // ===================================
+        gsap.to('.hero-canvas', {
+            y: 300,
+            opacity: 0.2,
+            scrollTrigger: {
+                trigger: '.hero',
+                start: 'top top',
+                end: 'bottom top',
+                scrub: 0.5
+            }
+        });
+
+        // ===================================
+        // SMOOTH SCROLL FOR ANCHORS
+        // ===================================
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const targetId = this.getAttribute('href');
+                if (targetId === '#') return;
+                
+                const target = document.querySelector(targetId);
+                if (!target) return;
+                
+                gsap.to(window, {
+                    duration: 1.2,
+                    scrollTo: {
+                        y: target,
+                        offsetY: 80
+                    },
+                    ease: 'power3.inOut'
+                });
+            });
+        });
+
+        // ===================================
+        // RESIZE HANDLING
+        // ===================================
+        let resizeTimer;
+        window.addEventListener('resize', () => {
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(() => {
+                resizeCanvas();
+                ScrollTrigger.refresh();
+            }, 250);
+        });
+
+        // ===================================
+        // PERFORMANCE: Refresh on load complete
+        // ===================================
+        window.addEventListener('load', () => {
+            ScrollTrigger.refresh();
+        });
+    </script>
+</body>
+</html>
